@@ -1,0 +1,17 @@
+[project]
+name = "bahrain_real_estate__rental_price_prediction_challenge"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+]
+
+[dependency-groups]
+dev = [
+    "pandas-stubs~=3.1.2",
+    "ipykernel>=7.4.0",
+    "jupyter>=1.1.1",
+    "jupyterlab>=4.6.7",
+    "plotly>=7.2.0",
+]
