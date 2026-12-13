@@ -1,3 +1,6 @@
+import pandas as pd
+import plotly.express as px
+from sklearn.base import clone
 from sklearn.model_selection import KFold, cross_validate
 from sklearn.metrics import (
     mean_absolute_error,
@@ -15,33 +18,106 @@ def evaluate_model(
     cv=5,
     random_state=42
 ):
-    kf = KFold(
-        n_splits=cv,
-        shuffle=True,
-        random_state=random_state
-    )
+    """
+    Cross-validates the model on the training set, then fits it on all of
+    X_train and scores it on the held-out test set.
+    Returns the fitted model and a dict of metrics.
 
-    scores = cross_validate(
-        model,
-        X_train,
-        y_train,
-        cv=kf,
-        scoring=["r2", "neg_mean_absolute_error"],
-        return_train_score=True
-    )
+    cv=None skips cross-validation: plain fit on X_train, score on X_test.
+    """
+    metrics = {}
+
+    if cv is not None:
+        kf = KFold(
+            n_splits=cv,
+            shuffle=True,
+            random_state=random_state
+        )
+
+        scores = cross_validate(
+            model,
+            X_train,
+            y_train,
+            cv=kf,
+            scoring=["r2", "neg_mean_absolute_error"],
+            return_train_score=True
+        )
+
+        metrics.update({
+            "CV Train R2": scores["train_r2"].mean() * 100,
+            "CV Train MAE": -scores["train_neg_mean_absolute_error"].mean(),
+            "CV R2": scores["test_r2"].mean() * 100,
+            "CV MAE": -scores["test_neg_mean_absolute_error"].mean(),
+        })
 
     model.fit(X_train, y_train)
 
+    y_train_pred = model.predict(X_train)
     y_pred = model.predict(X_test)
 
-    metrics = {
-        "CV Train R2": scores["train_r2"].mean() * 100,
-        "CV Train MAE": -scores["train_neg_mean_absolute_error"].mean(),
-        "CV R2": scores["test_r2"].mean() * 100,
-        "CV MAE": -scores["test_neg_mean_absolute_error"].mean(),
+    metrics.update({
+        "Train R2": r2_score(y_train, y_train_pred) * 100,
+        "Train MAE": mean_absolute_error(y_train, y_train_pred),
         "Test R2": r2_score(y_test, y_pred) * 100,
-        "Test RMSE": root_mean_squared_error(y_test, y_pred),
         "Test MAE": mean_absolute_error(y_test, y_pred)
-    }
+    })
 
     return model, metrics
+
+
+def compare_k_folds(model, X, y, k_range=range(5, 20), random_state=42):
+    """
+    Runs cross-validation for each number of folds in k_range.
+    Returns a DataFrame with the mean R2 and MAE for each k.
+    """
+    rows = []
+
+    for k in k_range:
+        kf = KFold(n_splits=k, shuffle=True, random_state=random_state)
+
+        scores = cross_validate(
+            clone(model),
+            X,
+            y,
+            cv=kf,
+            scoring=["r2", "neg_mean_absolute_error"]
+        )
+
+        rows.append({
+            "k": k,
+            "r2": scores["test_r2"].mean() * 100,
+            "mae": -scores["test_neg_mean_absolute_error"].mean()
+        })
+
+    return pd.DataFrame(rows)
+
+
+def plot_k_folds(df_scores):
+    """
+    Plots R2 and MAE against the number of folds from compare_k_folds.
+    """
+    fig = px.line(
+        df_scores.melt(id_vars="k", var_name="metric"),
+        x="k",
+        y="value",
+        facet_row="metric",
+        markers=True,
+        title="CV Score vs. Number of Folds"
+    )
+    fig.update_yaxes(matches=None)
+
+    return fig
+
+
+def log_results(results, name, metrics):
+    """
+    Adds a model's metrics to the running results list and returns it
+    as a DataFrame, so every model in the notebook can be compared in one table.
+        results = []
+        log_results(results, "Base LR", metrics)
+    """
+    # re-running a cell replaces that model's row instead of duplicating it
+    results[:] = [r for r in results if r["Model"] != name]
+    results.append({"Model": name, **metrics})
+
+    return pd.DataFrame(results).set_index("Model").round(2)
