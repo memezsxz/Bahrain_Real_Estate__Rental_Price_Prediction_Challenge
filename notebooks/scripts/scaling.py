@@ -1,7 +1,9 @@
+import pandas as pd
+from sklearn.base import TransformerMixin
 from sklearn.preprocessing import StandardScaler
 
 
-def get_binary_cols(X):
+def get_binary_cols(X) -> list[str]:
     """
     Returns the columns that only hold 0 / 1 (one-hot columns, flags).
     """
@@ -11,7 +13,7 @@ def get_binary_cols(X):
     ]
 
 
-def scale_features(X_train, *others, scaler=None):
+def scale_features(X_train, *others, scaler=None) -> tuple[pd.DataFrame | TransformerMixin, ...]:
     """
     Fits the scaler on X_train only, then transforms X_train and every other
     frame passed in (X_test, the submission set, ...). Binary columns are left as is.

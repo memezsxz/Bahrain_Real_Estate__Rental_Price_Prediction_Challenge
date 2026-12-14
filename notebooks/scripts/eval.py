@@ -1,6 +1,8 @@
+import numpy as np
 import pandas as pd
 import plotly.express as px
-from sklearn.base import clone
+import plotly.graph_objects as go
+from sklearn.base import BaseEstimator, clone
 from sklearn.model_selection import KFold, cross_validate
 from sklearn.metrics import (
     mean_absolute_error,
@@ -17,7 +19,7 @@ def evaluate_model(
     y_test,
     cv=5,
     random_state=42
-):
+) -> tuple[BaseEstimator, dict[str, float]]:
     """
     Cross-validates the model on the training set, then fits it on all of
     X_train and scores it on the held-out test set.
@@ -65,7 +67,7 @@ def evaluate_model(
     return model, metrics
 
 
-def compare_k_folds(model, X, y, k_range=range(5, 20), random_state=42):
+def compare_k_folds(model, X, y, k_range=range(5, 20), random_state=42) -> pd.DataFrame:
     """
     Runs cross-validation for each number of folds in k_range.
     Returns a DataFrame with the mean R2 and MAE for each k.
@@ -92,7 +94,7 @@ def compare_k_folds(model, X, y, k_range=range(5, 20), random_state=42):
     return pd.DataFrame(rows)
 
 
-def plot_k_folds(df_scores):
+def plot_k_folds(df_scores) -> go.Figure:
     """
     Plots R2 and MAE against the number of folds from compare_k_folds.
     """
@@ -109,7 +111,7 @@ def plot_k_folds(df_scores):
     return fig
 
 
-def log_results(results, name, metrics):
+def log_results(results, name, metrics) -> pd.DataFrame:
     """
     Adds a model's metrics to the running results list and returns it
     as a DataFrame, so every model in the notebook can be compared in one table.
@@ -121,3 +123,34 @@ def log_results(results, name, metrics):
     results.append({"Model": name, **metrics})
 
     return pd.DataFrame(results).set_index("Model").round(2)
+
+
+def plot_coefficients(model, columns, top_n=20, title="Linear Regression Coefficients") -> go.Figure:
+    """
+    Plots the top_n largest coefficients (by absolute size) of a fitted linear model.
+    Blue bars raise the prediction, red bars lower it.
+        plot_coefficients(lr, X_train.columns).show()
+    """
+    coefs = pd.DataFrame(
+        list(zip(columns, model.coef_)),
+        columns=["feature", "coef"]
+    )
+    coefs["effect"] = coefs["coef"].gt(0).map({True: "Raises rent", False: "Lowers rent"})
+
+    top = coefs.reindex(coefs["coef"].abs().sort_values(ascending=False).index).head(top_n)
+
+    fig = px.bar(
+        top.sort_values("coef"),
+        x="coef",
+        y="feature",
+        color="effect",
+        orientation="h",
+        color_discrete_map={"Raises rent": "#2a78d6", "Lowers rent": "#e34948"},
+        title=f"Top {top_n} {title} (by size)",
+        labels={"coef": "Coefficient", "feature": ""},
+        height=max(400, top_n * 30)
+    )
+    fig.update_layout(bargap=0.15, legend_title_text="")
+    fig.update_xaxes(zeroline=True, zerolinecolor="gray")
+
+    return fig

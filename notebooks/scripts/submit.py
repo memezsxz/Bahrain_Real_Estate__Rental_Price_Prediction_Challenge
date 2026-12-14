@@ -1,9 +1,11 @@
+import numpy as np
 import pandas as pd
 
 
-def export_submission(model, X_submission, ids, filename):
+def export_submission(model, X_submission, ids, filename, y_pred=None):
 
-    y_pred = model.predict(X_submission)
+    if y_pred is None:
+        y_pred = model.predict(X_submission)
 
     submission = pd.DataFrame({
         "Property_id": ids,

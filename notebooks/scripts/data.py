@@ -5,7 +5,7 @@ from sklearn.model_selection import train_test_split
 def load_data(
     train_path="./data/train_proccessed.parquet",
     test_path="./data/test_proccessed.parquet"
-):
+) -> pd.DataFrame:
     """
     Loads train and test and stacks them into one frame.
     A "_source" column marks where each row came from so they can be split back later.
@@ -19,7 +19,7 @@ def load_data(
     return pd.concat([df_train, df_test], ignore_index=True)
 
 
-def split_back(df, target="rent"):
+def split_back(df, target="rent") -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     Splits the combined frame back into train and test.
     The target column is dropped from test since it has no labels.
@@ -27,10 +27,12 @@ def split_back(df, target="rent"):
     df_train = df[df["_source"] == "train"].drop(columns="_source")
     df_test = df[df["_source"] == "test"].drop(columns=["_source", target])
 
+    df_train.rent = df_train.rent.astype(int)
+
     return df_train.reset_index(drop=True), df_test.reset_index(drop=True)
 
 
-def fill_median(df, columns):
+def fill_median(df, columns) -> pd.DataFrame:
     """
     Fills missing values in each column with that column's median.
     """
@@ -42,7 +44,7 @@ def fill_median(df, columns):
     return df
 
 
-def get_xy(df_train, target="rent"):
+def get_xy(df_train, target="rent") -> tuple[pd.DataFrame, pd.Series]:
     """
     Returns the numeric features (X) and the target (y).
     """
@@ -52,7 +54,7 @@ def get_xy(df_train, target="rent"):
     return X, y
 
 
-def split_data(X, y, test_size=0.2, random_state=42):
+def split_data(X, y, test_size=0.2, random_state=42) -> list:
     """
     Train / test split with the project's default settings.
     Returns X_train, X_test, y_train, y_test.

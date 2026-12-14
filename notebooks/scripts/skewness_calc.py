@@ -1,11 +1,12 @@
 import pandas as pd
 import numpy as np
 import plotly.express as px
+import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from sklearn.preprocessing import PowerTransformer
 
 
-def skew_calc(df):
+def skew_calc(df) -> pd.DataFrame:
     """
     Diagnoses skewness for every numeric column in a DataFrame and recommends a transformation based on the column's skewness and
     minimum value. Binary, encoded, and ID columns are excluded, since skewness isn't a meaningful for them.
@@ -99,7 +100,7 @@ def skew_calc(df):
     return new_df
 
 
-def get_adjusted(series: pd.Series, transform: str):
+def get_adjusted(series: pd.Series, transform: str) -> pd.Series:
     match transform:
         case "Box-Cox":
             pt = PowerTransformer(method="box-cox")
@@ -119,7 +120,7 @@ def get_adjusted(series: pd.Series, transform: str):
     )
 
 
-def plot_transformations(df, skew_table):
+def plot_transformations(df, skew_table) -> go.Figure:
     """
     Applies the recommended transformation to each column, then plots the before and after
     distributions side by side with the skewness degree on each subplot.
