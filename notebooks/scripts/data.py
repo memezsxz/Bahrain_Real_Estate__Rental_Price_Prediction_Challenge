@@ -1,10 +1,17 @@
+from pathlib import Path
+
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
+from notebooks.scripts.encoding import encode_features
+
+# notebooks/data, found from this file so it works from any folder (e.g. drafts/)
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+
 
 def load_data(
-    train_path="./data/train_proccessed.parquet",
-    test_path="./data/test_proccessed.parquet"
+        train_path=DATA_DIR / "train_proccessed.parquet",
+        test_path=DATA_DIR / "test_proccessed.parquet"
 ) -> pd.DataFrame:
     """
     Loads train and test and stacks them into one frame.
@@ -65,3 +72,24 @@ def split_data(X, y, test_size=0.2, random_state=42) -> list:
         test_size=test_size,
         random_state=random_state
     )
+
+
+def prepare_data(encode_cols=("city", "area", "agency")) -> tuple:
+    """
+    Runs the base model setup in one go: load, one-hot encode, fill missing dates,
+    split back into train / test, then train / test split.
+    Same steps as 04_base_model.
+        X_train, X_test, y_train, y_test, X_submit, df_test = prepare_data()
+    """
+    df = load_data()
+    df = encode_features(df, columns=list(encode_cols))
+    df = fill_median(df, ["recorded_date"])
+
+    df_train, df_test = split_back(df)
+
+    X, y = get_xy(df_train)
+    X_train, X_test, y_train, y_test = split_data(X, y)
+
+    X_submit = df_test[X_train.columns]
+
+    return X_train, X_test, y_train, y_test, X_submit, df_test

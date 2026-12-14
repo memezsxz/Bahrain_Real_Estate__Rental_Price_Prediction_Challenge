@@ -1,24 +1,24 @@
-import numpy as np
+from pathlib import Path
+
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from sklearn.base import BaseEstimator, clone
-from sklearn.model_selection import KFold, cross_validate
 from sklearn.metrics import (
     mean_absolute_error,
-    root_mean_squared_error,
     r2_score
 )
+from sklearn.model_selection import KFold, cross_validate
 
 
 def evaluate_model(
-    model,
-    X_train,
-    y_train,
-    X_test,
-    y_test,
-    cv=5,
-    random_state=42
+        model,
+        X_train,
+        y_train,
+        X_test,
+        y_test,
+        cv=5,
+        random_state=42
 ) -> tuple[BaseEstimator, dict[str, float]]:
     """
     Cross-validates the model on the training set, then fits it on all of
@@ -154,3 +154,28 @@ def plot_coefficients(model, columns, top_n=20, title="Linear Regression Coeffic
     fig.update_xaxes(zeroline=True, zerolinecolor="gray")
 
     return fig
+
+
+# notebooks/data/results, one csv per notebook
+RESULTS_DIR = Path(__file__).resolve().parents[1] / "data" / "results"
+
+
+def save_results(results, name) -> None:
+    """
+    Saves a notebook's results list so other notebooks can compare against it.
+        save_results(results, "04_base_model")
+    """
+    RESULTS_DIR.mkdir(exist_ok=True)
+    pd.DataFrame(results).to_csv(RESULTS_DIR / f"{name}.csv", index=False)
+
+
+def load_results() -> pd.DataFrame:
+    """
+    Loads every saved results file into one table, indexed by notebook and model.
+    """
+    frames = [
+        pd.read_csv(file).assign(Notebook=file.stem)
+        for file in sorted(RESULTS_DIR.glob("*.csv"))
+    ]
+
+    return pd.concat(frames).set_index(["Notebook", "Model"]).round(2)
