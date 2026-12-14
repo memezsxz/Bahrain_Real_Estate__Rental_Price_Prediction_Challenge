@@ -1,0 +1,8 @@
+file,notebook,model,kaggle_mae
+01_base_model,04_base_model,LR no CV,131.39
+02_base_model_scaled_cv,04_base_model,LR k=12 scaled,131.42
+03_base_model_ridge_scaled,05_regularized_models,Ridge,131.52
+03_base_model_ridge_scaled_round,05_regularized_models,Ridge (round),131.52
+03_base_model_ridge_scaled_floor,05_regularized_models,Ridge (floor),131.48
+03_base_model_ridge_scaled_ceil,05_regularized_models,Ridge (ceil),131.58
+04_combined_lr_floor,06_error_analysis,LR + Villa LR + Apartment LR (floor),125.7
