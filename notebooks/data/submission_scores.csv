@@ -6,3 +6,4 @@ file,notebook,model,kaggle_mae
 03_base_model_ridge_scaled_floor,05_regularized_models,Ridge (floor),131.48
 03_base_model_ridge_scaled_ceil,05_regularized_models,Ridge (ceil),131.58
 04_combined_lr_floor,06_error_analysis,LR + Villa LR + Apartment LR (floor),125.7
+08_dt_en_13_5,08_decision_tree,DT + EN d=13 s=5 (floor),116.63
