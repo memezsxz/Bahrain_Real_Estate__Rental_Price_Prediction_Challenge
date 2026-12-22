@@ -74,14 +74,18 @@ def split_data(X, y, test_size=0.2, random_state=42) -> list:
     )
 
 
-def prepare_data(encode_cols=("city", "area", "agency")) -> tuple:
+def prepare_data(df=None, encode_cols=("city", "area", "agency")) -> tuple:
     """
     Runs the base model setup in one go: load, one-hot encode, fill missing dates,
     split back into train / test, then train / test split.
     Same steps as 04_base_model.
         X_train, X_test, y_train, y_test, X_submit, df_test = prepare_data()
     """
-    df = load_data()
+    if df is None:
+        df = load_data()
+    else:
+        df = df.copy()
+
     df = encode_features(df, columns=list(encode_cols))
     df = fill_median(df, ["recorded_date"])
 
