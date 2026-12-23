@@ -3,10 +3,14 @@ name = "bahrain_real_estate__rental_price_prediction_challenge"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "catboost>=1.2.10",
+    "lightgbm>=4.7.0",
+    "missingno>=0.5.2",
     "pandas>=3.1.2",
     "pyarrow>=26.0.1",
     "scikit-learn>=1.10.0",
     "statsmodels>=0.15.0",
+    "xgboost>=3.5.0",
 ]
 
 [dependency-groups]
